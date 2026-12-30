@@ -1,5 +1,7 @@
 # AuraBack
 
+**Your Desktop, Synced to the Beat.**
+
 Windowsのデスクトップ背面に、再生中の曲・天気・オーディオ・時計を表示するライブ壁紙アプリです。タスクトレイに常駐します。
 
 ## できること
