@@ -72,6 +72,7 @@ internal sealed class SettingsForm : Form
 
     // 天気
     private readonly CheckBox _chkWeather = new CheckBox();
+    private readonly CheckBox _chkCurrentLocation = new CheckBox();
     private readonly TextBox _txtPlace = new TextBox();
     private readonly NumericUpDown _numLat = new NumericUpDown();
     private readonly NumericUpDown _numLon = new NumericUpDown();
@@ -337,6 +338,7 @@ internal sealed class SettingsForm : Form
         TableLayoutPanel t = NewTab("天気");
 
         AddWide(t, Check(_chkWeather, "天気のライブ壁紙を使う"));
+        AddWide(t, Check(_chkCurrentLocation, "現在地の天気を表示する（既定）"));
 
         _txtPlace.Width = 220;
         var placeRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
@@ -629,6 +631,7 @@ internal sealed class SettingsForm : Form
         SelectBy(_cmbDivisor, c => c.Number == s.RenderDivisor);
 
         _chkWeather.Checked = s.EnableWeather;
+        _chkCurrentLocation.Checked = s.UseCurrentLocation;
         _txtPlace.Text = s.PlaceName;
         SetNum(_numLat, s.Latitude);
         SetNum(_numLon, s.Longitude);
@@ -667,6 +670,7 @@ internal sealed class SettingsForm : Form
             s.RenderDivisor = divisor.Number;
 
         s.EnableWeather = _chkWeather.Checked;
+        s.UseCurrentLocation = _chkCurrentLocation.Checked;
         s.PlaceName = _txtPlace.Text.Trim();
         s.Latitude = (double)_numLat.Value;
         s.Longitude = (double)_numLon.Value;
@@ -724,6 +728,7 @@ internal sealed class SettingsForm : Form
         using var dialog = new PlaceSearchForm(_txtPlace.Text.Trim());
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
+            _chkCurrentLocation.Checked = false;
             _txtPlace.Text = dialog.PlaceName;
             SetNum(_numLat, dialog.Latitude);
             SetNum(_numLon, dialog.Longitude);

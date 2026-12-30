@@ -14,6 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using Windows.Devices.Geolocation;
 using Windows.Media.Control;
 
 // ============================================================
@@ -2405,7 +2406,7 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         SystemEvents.SessionSwitch += OnSessionSwitch;
 
         // 天気の取得と、モニター2以降のライブ壁紙
-        _weather.Start(_settings.Latitude, _settings.Longitude);
+        _ = StartWeatherAsync();
         SyncSmtcMonitors();
         BuildLiveWindows();
 
@@ -2417,6 +2418,33 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
     // --------------------------------------------------------
     // SMTC 監視
     // --------------------------------------------------------
+
+    private async Task StartWeatherAsync()
+    {
+        double lat = _settings.Latitude;
+        double lon = _settings.Longitude;
+        if (_settings.UseCurrentLocation)
+        {
+            try
+            {
+                GeolocationAccessStatus access = await Geolocator.RequestAccessAsync();
+                if (access == GeolocationAccessStatus.Allowed)
+                {
+                    var locator = new Geolocator { DesiredAccuracy = PositionAccuracy.Default };
+                    Geoposition pos = await locator.GetGeopositionAsync(
+                        TimeSpan.FromMinutes(10), TimeSpan.FromSeconds(10));
+                    lat = pos.Coordinate.Point.Position.Latitude;
+                    lon = pos.Coordinate.Point.Position.Longitude;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write($"現在地の取得に失敗（設定した場所で表示）: {ex.Message}");
+            }
+        }
+        _weather.Start(lat, lon);
+        _weather.SetLocation(lat, lon);
+    }
 
     private async Task InitSmtcAsync()
     {
@@ -3414,8 +3442,9 @@ internal sealed class TrayApp : ApplicationContext, ISettingsHost
         SetSmtcEnabled(_settings.EnableSmtc);
 
         // 天気の場所
-        if (old.Latitude != _settings.Latitude || old.Longitude != _settings.Longitude)
-            _weather.SetLocation(_settings.Latitude, _settings.Longitude);
+        if (old.UseCurrentLocation != _settings.UseCurrentLocation
+            || old.Latitude != _settings.Latitude || old.Longitude != _settings.Longitude)
+            _ = StartWeatherAsync();
 
         // ライブ壁紙：作りが変わったときだけ作り直し、負荷ルールだけなら差し替える。
         if (!string.Equals(old.LiveSignature(), _settings.LiveSignature(), StringComparison.Ordinal))

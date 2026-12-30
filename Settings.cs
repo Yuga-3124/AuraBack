@@ -50,10 +50,11 @@ internal sealed class AppSettings
     /// <summary>オーディオ壁紙の下部に、曲名・ジャケット・アーティスト・アルバムのパネルを出す。</summary>
     public bool AudioShowTrackInfo { get; set; } = true;
 
-    // 天気の位置（既定は東京都）。
+    // 天気の位置（既定は現在地。取得できないときは下の緯度・経度にフォールバック）。
+    public bool UseCurrentLocation { get; set; } = true;
     public double Latitude { get; set; } = 35.6762;
     public double Longitude { get; set; } = 139.6503;
-    public string PlaceName { get; set; } = "東京都";
+    public string PlaceName { get; set; } = "現在地";
 
     /// <summary>雨・雪・雷のときの最大 fps。晴れ・くもりは動きがゆっくりなので自動で低くなります。</summary>
     public int WeatherFps { get; set; } = 30;
