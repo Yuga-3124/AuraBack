@@ -4,6 +4,8 @@
 
 Windowsのデスクトップ背面に、再生中の曲・天気・オーディオ・時計を表示するライブ壁紙アプリです。タスクトレイに常駐します。
 
+[![AuraBack PV](https://img.youtube.com/vi/dMxaVaI-0w4/maxresdefault.jpg)](https://youtu.be/dMxaVaI-0w4)
+
 ## できること
 
 - **ジャケット壁紙（SMTC）** — 再生中の曲のジャケット・曲名・アーティスト・アルバムをデスクトップ背面に表示。曲の切り替えは画面全体のクロスフェードでつながります。
